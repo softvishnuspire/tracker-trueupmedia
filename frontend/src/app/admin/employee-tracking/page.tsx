@@ -850,7 +850,7 @@ function TrackingTaskItem({ task, isCompleted = false }: { task: any, isComplete
     const statusUpper = (task.status || '').toUpperCase();
     if (isCompleted) {
         badgeClass = 'status-approved';
-    } else if (statusUpper === 'PENDING' || statusUpper === 'CONTENT NOT STARTED') {
+    } else if (statusUpper === 'PENDING' || statusUpper === 'CONTENT IN PROGRESS') {
         badgeClass = 'status-not-started';
     } else if (statusUpper === 'WAITING FOR APPROVAL' || statusUpper === 'WAITING FOR FINAL APPROVAL') {
         badgeClass = 'status-waiting';

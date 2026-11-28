@@ -50,7 +50,7 @@ export default function EmployeeDashboard() {
         statusLabel = 'Approved';
         badgeColor = '#10B981';
         badgeBg = '#D1FAE5';
-    } else if (statusUpper === 'PENDING' || statusUpper === 'CONTENT NOT STARTED') {
+    } else if (statusUpper === 'PENDING' || statusUpper === 'CONTENT IN PROGRESS') {
         statusLabel = 'Not Started';
         badgeColor = '#6B7280';
         badgeBg = '#F3F4F6';

@@ -13,8 +13,8 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_SUPABASE_URL": "https://hjikmcyzqowdiammndrs.supabase.co",
-        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_2n0ZkuNczQS9DkVsR5sJHQ_cj66J6d_",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://rygeywjxvpvzdxhmqidp.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_xSoNgSy2eH8A_6lVkuNSvg_ObhafePj",
         "EXPO_PUBLIC_API_URL": "https://tracker-trueupmedia.onrender.com"
       }
     },

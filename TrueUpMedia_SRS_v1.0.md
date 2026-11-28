@@ -374,7 +374,7 @@ order:
   ---------------------------------------------------------------------------
   **Step**   **Status**          **Description**
   ---------- ------------------- --------------------------------------------
-  1          CONTENT NOT STARTED Initial state when content is scheduled but
+  1          CONTENT IN PROGRESS Initial state when content is scheduled but
                                  work has not yet begun.
 
   2          CONTENT APPROVED    Script or creative brief has been finalized
@@ -408,7 +408,7 @@ order (identical to Reel workflow):
   ---------------------------------------------------------------------------
   **Step**   **Status**          **Description**
   ---------- ------------------- --------------------------------------------
-  1          CONTENT NOT STARTED Initial state when content is scheduled.
+  1          CONTENT IN PROGRESS Initial state when content is scheduled.
 
   2          CONTENT APPROVED    Script/brief finalized.
 
@@ -436,7 +436,7 @@ order:
   ---------------------------------------------------------------------------
   **Step**   **Status**          **Description**
   ---------- ------------------- --------------------------------------------
-  1          CONTENT NOT STARTED Initial state when content is scheduled.
+  1          CONTENT IN PROGRESS Initial state when content is scheduled.
 
   2          CONTENT APPROVED    The copy/text content has been approved and
                                  is ready for design.

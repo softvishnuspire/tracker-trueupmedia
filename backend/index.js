@@ -527,7 +527,7 @@ const requireRoles = (allowedRoles) => {
 const STATUS_FLOWS = {
     'Reel': [
         'PENDING',
-        'CONTENT NOT STARTED',
+        'CONTENT IN PROGRESS',
         'CONTENT READY',
         'WAITING FOR APPROVAL',
         'CONTENT APPROVED',
@@ -541,7 +541,7 @@ const STATUS_FLOWS = {
     ],
     'YouTube': [
         'PENDING',
-        'CONTENT NOT STARTED',
+        'CONTENT IN PROGRESS',
         'CONTENT READY',
         'WAITING FOR APPROVAL',
         'CONTENT APPROVED',
@@ -555,7 +555,7 @@ const STATUS_FLOWS = {
     ],
     'Post': [
         'PENDING',
-        'CONTENT NOT STARTED',
+        'CONTENT IN PROGRESS',
         'CONTENT READY',
         'WAITING FOR APPROVAL',
         'CONTENT APPROVED',
@@ -568,7 +568,7 @@ const STATUS_FLOWS = {
     ],
     'Special Poster': [
         'PENDING',
-        'CONTENT NOT STARTED',
+        'CONTENT IN PROGRESS',
         'CONTENT READY',
         'WAITING FOR APPROVAL',
         'CONTENT APPROVED',
@@ -581,7 +581,7 @@ const STATUS_FLOWS = {
     ],
     'Special Day Poster': [
         'PENDING',
-        'CONTENT NOT STARTED',
+        'CONTENT IN PROGRESS',
         'CONTENT READY',
         'WAITING FOR APPROVAL',
         'CONTENT APPROVED',
@@ -3572,7 +3572,7 @@ app.patch('/api/content-head/clients/:id/assign-writer', requireRoles(CONTENT_HE
         }
 
         // 2. Cascade assignment to content_items in writing phase
-        const writingStatuses = ['PENDING', 'CONTENT NOT STARTED', 'CONTENT READY', 'WAITING FOR APPROVAL'];
+        const writingStatuses = ['PENDING', 'CONTENT IN PROGRESS', 'CONTENT READY', 'WAITING FOR APPROVAL'];
         const cascadePayload = {
             assigned_to: targetEmployeeId,
             assigned_at: targetEmployeeId ? new Date().toISOString() : null,
@@ -3718,7 +3718,7 @@ app.get('/api/employee/tasks', requireRoles(EMPLOYEE_ROLES), async (req, res) =>
         const role_identifier = user?.role_identifier;
 
         const employeeTriggerStatuses = (role_identifier === 'WRITER') 
-            ? ['PENDING', 'CONTENT NOT STARTED', 'CONTENT READY', 'WAITING FOR APPROVAL']
+            ? ['PENDING', 'CONTENT IN PROGRESS', 'CONTENT READY', 'WAITING FOR APPROVAL']
             : [
                 'CONTENT APPROVED', 'SHOOT DONE', 'EDITING IN PROGRESS', 'EDITED', 
                 'DESIGNING IN PROGRESS', 'DESIGNING COMPLETED',

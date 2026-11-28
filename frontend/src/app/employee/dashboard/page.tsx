@@ -44,7 +44,7 @@ interface Task {
 const STATUS_FLOWS: Record<string, string[]> = {
     'Reel': [
         'PENDING',
-        'CONTENT NOT STARTED',
+        'CONTENT IN PROGRESS',
         'CONTENT READY',
         'WAITING FOR APPROVAL',
         'CONTENT APPROVED',
@@ -58,7 +58,7 @@ const STATUS_FLOWS: Record<string, string[]> = {
     ],
     'YouTube': [
         'PENDING',
-        'CONTENT NOT STARTED',
+        'CONTENT IN PROGRESS',
         'CONTENT READY',
         'WAITING FOR APPROVAL',
         'CONTENT APPROVED',
@@ -72,7 +72,7 @@ const STATUS_FLOWS: Record<string, string[]> = {
     ],
     'Post': [
         'PENDING',
-        'CONTENT NOT STARTED',
+        'CONTENT IN PROGRESS',
         'CONTENT READY',
         'WAITING FOR APPROVAL',
         'CONTENT APPROVED',
@@ -85,7 +85,7 @@ const STATUS_FLOWS: Record<string, string[]> = {
     ],
     'Special Poster': [
         'PENDING',
-        'CONTENT NOT STARTED',
+        'CONTENT IN PROGRESS',
         'CONTENT READY',
         'WAITING FOR APPROVAL',
         'CONTENT APPROVED',
@@ -98,7 +98,7 @@ const STATUS_FLOWS: Record<string, string[]> = {
     ],
     'Special Day Poster': [
         'PENDING',
-        'CONTENT NOT STARTED',
+        'CONTENT IN PROGRESS',
         'CONTENT READY',
         'WAITING FOR APPROVAL',
         'CONTENT APPROVED',
@@ -309,7 +309,7 @@ function TaskCard({ task, onUpdateClick }: TaskCardProps) {
     if (isCompleted) {
         statusLabel = 'Completed';
         badgeClass = 'status-approved';
-    } else if (statusUpper === 'PENDING' || statusUpper === 'CONTENT NOT STARTED') {
+    } else if (statusUpper === 'PENDING' || statusUpper === 'CONTENT IN PROGRESS') {
         statusLabel = 'Not Started';
         badgeClass = 'status-not-started';
     } else if (statusUpper === 'WAITING FOR APPROVAL' || statusUpper === 'WAITING FOR FINAL APPROVAL') {
