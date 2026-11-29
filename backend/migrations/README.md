@@ -29,9 +29,14 @@ missing). Do not run it. To build a database from scratch, apply the files below
    freelancer_tasks), `original_scheduled_datetime` (freelancer_tasks) and
    POC-note edit history columns. Without it rescheduling and editing POC notes fail.
 
-`local_init.sql` already contains the cumulative schema (including 101/102),
-so a fresh setup only needs step 1 then step 3. An existing database that was
-built before these were added needs 101 and 102 applied.
+6. `103_add_shoots.sql` — the `shoots` table (Schedule Shoot on the Client
+   Calendar), `content_items.shoot_id`, and a trigger that unlinks a reel from
+   its shoot whenever the reel moves back before SHOOT DONE. **Required** —
+   the backend reads `content_items.shoot_id` when loading an item's details.
+
+`local_init.sql` already contains the cumulative schema up to 101/102, so a
+fresh setup needs step 1, then step 3, then step 6. An existing database that
+was built before these were added needs 101, 102 and 103 applied.
 
 ## Applying with psql
 

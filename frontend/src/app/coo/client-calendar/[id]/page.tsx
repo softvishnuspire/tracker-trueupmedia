@@ -47,6 +47,8 @@ import { useToast } from '@/components/ui/ToastProvider';
 import { usePageLoading } from '@/components/ui/TopProgressBar';
 import { useOptimisticAction } from '@/hooks/useOptimisticAction';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getISTDate } from '@/lib/utils';
+import { useClientShoots, shootsOnDay, ShootDayChip, ShootSummary, ShootModals, ReelShootInfo, ShootModalState, SHOOT_REEL_TYPES } from '@/components/shoots/ClientShoots';
 
 export default function CooClientCalendarPage() {
     const { startLoading, stopLoading } = usePageLoading();
@@ -72,6 +74,7 @@ export default function CooClientCalendarPage() {
     const [showAddModal, setShowAddModal] = useState(false);
     const [editingItem, setEditingItem] = useState<ContentItem | null>(null);
     const [isRescheduling, setIsRescheduling] = useState(false);
+    const [shootModal, setShootModal] = useState<ShootModalState>(null);
 
     const [formData, setFormData] = useState({
         content_type: 'Post' as ContentItem['content_type'],
@@ -155,6 +158,16 @@ export default function CooClientCalendarPage() {
     const isDayInPeriod = (day: Date): boolean => {
         if (!isBiMonthly) return isSameMonth(day, currentMonth);
         return day >= periodStart && day <= periodEnd;
+    };
+
+    const { shoots, refresh: refreshShoots } = useClientShoots(clientId, periodStart, periodEnd, calendarData);
+
+    const handleShootsChanged = () => {
+        refreshShoots();
+        fetchCalendarData(true);
+        if (selectedItem) {
+            cooApi.getContentDetails(selectedItem.item.id).then(res => setSelectedItem(res.data)).catch(console.error);
+        }
     };
 
     const getPeriodLabel = (): string => {
@@ -435,6 +448,9 @@ export default function CooClientCalendarPage() {
     };
 
     const monthStatusCounts = calculateCalendarStats(calendarData, (date) => isDayInPeriod(date), (item) => parseISO(item.scheduled_datetime));
+    const approvedNotShot = calendarData.filter((item) =>
+        SHOOT_REEL_TYPES.includes(item.content_type) && item.status === 'CONTENT APPROVED' && isDayInPeriod(parseISO(item.scheduled_datetime))
+    ).length;
 
     if (!client && !loading) return <div className="p-8">Loading client info...</div>;
 
@@ -535,6 +551,15 @@ export default function CooClientCalendarPage() {
                             )}
                         </div>
 
+                        <button
+                            type="button"
+                            onClick={() => setShootModal({ mode: 'schedule' })}
+                            className="btn-primary"
+                            style={{ width: 'auto', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap', marginRight: '12px', flexShrink: 0 }}
+                        >
+                            <Video size={16} />
+                            Schedule Shoot
+                        </button>
                         <ScheduleExport 
                             data={calendarData}
                             clientName={client?.company_name || 'Client'}
@@ -572,6 +597,14 @@ export default function CooClientCalendarPage() {
                 </div>
             </div>
 
+            <ShootSummary
+                reels={monthStatusCounts.reels}
+                shotReels={monthStatusCounts.shotReels}
+                approvedNotShot={approvedNotShot}
+                shoots={shoots.filter(s => isDayInPeriod(getISTDate(s.shoot_datetime)))}
+                periodLabel={getPeriodLabel()}
+            />
+
             {/* Legend Bar */}
             <div className="calendar-legend-bar">
                 <div className="legend-item">
@@ -589,6 +622,14 @@ export default function CooClientCalendarPage() {
                 <div className="legend-item">
                     <span className="legend-color rescheduled"></span>
                     <span className="legend-label">Rescheduled</span>
+                </div>
+                <div className="legend-item">
+                    <span className="legend-color" style={{ background: 'rgba(99, 102, 241, 0.25)', border: '1px dashed #818cf8' }}></span>
+                    <span className="legend-label">Shoot scheduled</span>
+                </div>
+                <div className="legend-item">
+                    <span className="legend-color" style={{ background: 'rgba(16, 185, 129, 0.25)', border: '1px solid #10b981' }}></span>
+                    <span className="legend-label">Shoot done</span>
                 </div>
             </div>
 
@@ -622,6 +663,7 @@ export default function CooClientCalendarPage() {
                                     const itemDate = parseISO(item.scheduled_datetime);
                                     return isSameDay(itemDate, day);
                                  });
+                            const dayShoots = isOutOfPeriod ? [] : shootsOnDay(shoots, day);
 
                             return (
                                 <div
@@ -675,6 +717,9 @@ export default function CooClientCalendarPage() {
                                          </button>
                                      </div>
                                     <div className="day-items desktop-only">
+                                         {dayShoots.map(shoot => (
+                                             <ShootDayChip key={shoot.id} shoot={shoot} onClick={(s) => setShootModal({ mode: 'details', shoot: s })} />
+                                         ))}
                                          {dayContent.map((item) => (
                                              <div
                                                  key={item.id}
@@ -725,6 +770,16 @@ export default function CooClientCalendarPage() {
                                          ))}
                                      </div>
                                      <div className="mobile-day-indicators">
+                                         {dayShoots.map(shoot => (
+                                             <div
+                                                 key={shoot.id}
+                                                 className="mobile-dot"
+                                                 onClick={(e) => { e.stopPropagation(); setShootModal({ mode: 'details', shoot }); }}
+                                                 style={{ background: shoot.status === 'DONE' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(99, 102, 241, 0.25)', color: shoot.status === 'DONE' ? '#10b981' : '#818cf8' }}
+                                             >
+                                                 SHT
+                                             </div>
+                                         ))}
                                          {dayContent.map((item) => (
                                              <div
                                                  key={item.id}
@@ -969,6 +1024,7 @@ export default function CooClientCalendarPage() {
                             </div>
 
                             <div>
+                                <ReelShootInfo item={selectedItem.item} shoots={shoots} onOpenShoot={(s) => setShootModal({ mode: 'details', shoot: s })} />
                                 <label className="detail-label">Workflow Status</label>
                                 <div style={{ background: 'rgba(99, 102, 241, 0.1)', border: '1px solid rgba(99, 102, 241, 0.2)', padding: '16px', borderRadius: '12px', marginBottom: '24px' }}>
                                     <p style={{ fontSize: '11px', fontWeight: 700, color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '4px' }}>Current</p>
@@ -1177,6 +1233,15 @@ export default function CooClientCalendarPage() {
                     </div>
                 </div>
             )}
+
+            <ShootModals
+                clientId={clientId}
+                clientName={client?.company_name}
+                state={shootModal}
+                calendarItems={calendarData.filter((item) => isDayInPeriod(parseISO(item.scheduled_datetime)))}
+                onClose={() => setShootModal(null)}
+                onChanged={handleShootsChanged}
+            />
 
             {/* Add Content Modal */}
             {showAddModal && (

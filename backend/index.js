@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const compression = require('compression');
 const bcrypt = require('bcryptjs');
+const { registerShootRoutes } = require('./shoots');
 const { createClient } = require('@supabase/supabase-js');
 require('dotenv').config({ override: true });
 
@@ -2259,7 +2260,7 @@ async function fetchContentOrFreelancerItem(id) {
     // 1. Try content_items first
     const { data: item, error } = await supabase
         .from('content_items')
-        .select(`*, clients (company_name, batch_type, employee_id, reel_employee_id, post_employee_id, writer_employee_id, team_lead:team_lead_id (name)), assigned_employee:assigned_to (name, role_identifier)`)
+        .select(`*, clients (company_name, batch_type, employee_id, reel_employee_id, post_employee_id, writer_employee_id, team_lead:team_lead_id (name)), assigned_employee:assigned_to (name, role_identifier), shoot:shoot_id (id, shoot_datetime, comment, status, done_at, done_comment)`)
         .eq('id', id)
         .single();
         
@@ -2409,6 +2410,9 @@ app.get('/api/coo/master-calendar', requireRoles(COO_ROLES), async (req, res) =>
     }
 });
 
+
+// ─── Shoots (Client Calendar: schedule / move / mark done) ───
+registerShootRoutes(app, { supabase, requireRoles, roles: ADMIN_ROLES, invalidateContentCaches });
 
 app.patch('/api/admin/content/:id/status', requireRoles(ADMIN_ROLES), async (req, res) => {
     const { id } = req.params;

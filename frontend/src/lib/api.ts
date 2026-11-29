@@ -78,7 +78,56 @@ export interface ContentItem {
     freelancer_name?: string;
     freelancer_phone?: string;
     freelancer_email?: string;
+    shoot_id?: string | null;
+    shoot?: { id: string; shoot_datetime: string; comment?: string | null; status: ShootStatus; done_at?: string | null; done_comment?: string | null } | null;
 }
+
+export type ShootStatus = 'SCHEDULED' | 'DONE' | 'CANCELLED';
+
+export interface ShootHistoryEntry {
+    type: 'SCHEDULED' | 'MOVED' | 'EDITED' | 'DONE' | 'REELS_UPDATED' | 'CANCELLED';
+    at: string;
+    by?: string | null;
+    by_name?: string;
+    from?: string;
+    to?: string;
+    note?: string | null;
+    added?: string[];
+    removed?: string[];
+    count?: number;
+}
+
+export interface ShootReel {
+    id: string;
+    title: string;
+    content_type: ContentItem['content_type'];
+    scheduled_datetime: string;
+    status: string;
+}
+
+export interface Shoot {
+    id: string;
+    client_id: string;
+    shoot_datetime: string;
+    comment?: string | null;
+    status: ShootStatus;
+    history: ShootHistoryEntry[];
+    done_at?: string | null;
+    done_comment?: string | null;
+    created_at: string;
+    reels: ShootReel[];
+}
+
+export const shootApi = {
+    list: (clientId: string, start?: string, end?: string) =>
+        api.get<Shoot[]>(`/api/shoots?client_id=${clientId}${start ? `&start=${encodeURIComponent(start)}` : ''}${end ? `&end=${encodeURIComponent(end)}` : ''}`),
+    get: (id: string) => api.get<Shoot>(`/api/shoots/${id}`),
+    create: (data: { client_id: string; shoot_datetime: string; comment?: string }) => api.post<Shoot>('/api/shoots', data),
+    updateComment: (id: string, comment: string) => api.patch<Shoot>(`/api/shoots/${id}`, { comment }),
+    move: (id: string, shoot_datetime: string, reason?: string) => api.patch<Shoot>(`/api/shoots/${id}/move`, { shoot_datetime, reason }),
+    cancel: (id: string, reason?: string) => api.post(`/api/shoots/${id}/cancel`, { reason }),
+    setReels: (id: string, reel_ids: string[], comment?: string) => api.put<Shoot>(`/api/shoots/${id}/reels`, { reel_ids, comment }),
+};
 
 export interface ContentDetails {
     item: ContentItem;
